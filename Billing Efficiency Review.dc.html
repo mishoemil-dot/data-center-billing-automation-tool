@@ -1,0 +1,542 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+  @keyframes pulseDot { 0%,100% { opacity: 1; } 50% { opacity: 0.25; } }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  body { margin: 0; }
+  input[type="date"] { font-family: inherit; }
+</style>
+</helmet>
+<div style="min-height:100vh; background:oklch(0.985 0.004 250); font-family:'Helvetica Neue',Helvetica,Arial,sans-serif; color:oklch(0.24 0.02 250);">
+
+  <sc-if value="{{ isHome }}" hint-placeholder-val="{{ true }}">
+    <div style="max-width:1040px; margin:0 auto; padding:56px 32px 80px;">
+      <div style="display:flex; justify-content:space-between; align-items:flex-end; margin-bottom:44px;">
+        <div>
+          <div style="font-size:13px; letter-spacing:0.06em; text-transform:uppercase; color:oklch(0.5 0.015 250); margin-bottom:8px;">Northgate Data Center</div>
+          <div style="font-size:30px; font-weight:600; letter-spacing:-0.01em;">Utility &amp; Efficiency Reporting</div>
+        </div>
+        <div style="font-size:13px; color:oklch(0.5 0.015 250);">Engineer: J. Okafor</div>
+      </div>
+
+      <div style="background:oklch(1 0 0); border:1px solid oklch(0.9 0.006 250); border-radius:14px; padding:32px; display:flex; justify-content:space-between; align-items:center; gap:24px; box-shadow:0 1px 2px oklch(0.2 0.02 250 / 0.04);">
+        <div>
+          <div style="font-size:12px; font-weight:600; letter-spacing:0.05em; text-transform:uppercase; color:oklch(0.55 0.15 250); margin-bottom:10px;">Next billing cycle detected</div>
+          <div style="font-size:22px; font-weight:600; margin-bottom:6px;">June 1 – June 30, 2026</div>
+          <div style="font-size:14px; color:oklch(0.5 0.015 250);">Electric, water &amp; gas meters closed. Equipment logs are ready to pull.</div>
+        </div>
+        <button onClick="{{ goToDates }}" style="flex-shrink:0; background:oklch(0.55 0.15 250); color:white; border:none; padding:14px 24px; border-radius:9px; font-size:15px; font-weight:600; cursor:pointer;">Start June review →</button>
+      </div>
+
+      <div style="margin-top:48px;">
+        <div style="font-size:13px; font-weight:600; letter-spacing:0.05em; text-transform:uppercase; color:oklch(0.5 0.015 250); margin-bottom:16px;">Past reports</div>
+        <div style="display:flex; flex-direction:column; gap:1px; background:oklch(0.9 0.006 250); border:1px solid oklch(0.9 0.006 250); border-radius:12px; overflow:hidden;">
+          <sc-for list="{{ pastReports }}" as="rep" hint-placeholder-count="3">
+            <div style="background:oklch(1 0 0); padding:18px 24px; display:flex; align-items:center; justify-content:space-between;">
+              <div style="display:flex; align-items:center; gap:16px;">
+                <div style="font-size:15px; font-weight:600; width:110px;">{{ rep.month }}</div>
+                <div style="font-size:13px; color:oklch(0.5 0.015 250);">PUE {{ rep.pue }} · WUE {{ rep.wue }} · CUE {{ rep.cue }}</div>
+              </div>
+              <div style="font-size:12px; font-weight:600; color:oklch(0.6 0.13 150); background:oklch(0.96 0.03 150); padding:5px 12px; border-radius:20px;">Completed</div>
+            </div>
+          </sc-for>
+        </div>
+      </div>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{ !isHome }}" hint-placeholder-val="{{ false }}">
+    <div style="max-width:920px; margin:0 auto; padding:40px 32px 80px;">
+
+      <div style="display:flex; align-items:center; gap:10px; margin-bottom:40px;">
+        <sc-for list="{{ stepperSteps }}" as="step" hint-placeholder-count="5">
+          <div style="display:flex; align-items:center; gap:10px;">
+            <div style="display:flex; align-items:center; gap:8px;">
+              <div style="width:22px; height:22px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:12px; font-weight:700; background:{{ step.dotBg }}; color:{{ step.dotColor }}; border:1.5px solid {{ step.dotBorder }};">{{ step.mark }}</div>
+              <div style="font-size:14px; font-weight:{{ step.weight }}; color:{{ step.textColor }};">{{ step.label }}</div>
+            </div>
+            <sc-if value="{{ step.showLine }}" hint-placeholder-val="{{ true }}">
+              <div style="width:32px; height:1px; background:oklch(0.88 0.006 250);"></div>
+            </sc-if>
+          </div>
+        </sc-for>
+      </div>
+
+      <sc-if value="{{ isDates }}" hint-placeholder-val="{{ false }}">
+        <div style="background:oklch(1 0 0); border:1px solid oklch(0.9 0.006 250); border-radius:14px; padding:36px;">
+          <div style="font-size:22px; font-weight:600; margin-bottom:8px;">Confirm billing cycle</div>
+          <div style="font-size:14px; color:oklch(0.5 0.015 250); margin-bottom:28px;">We'll pull utility bills and equipment power logs for this exact range and reconcile them automatically.</div>
+          <div style="display:flex; gap:24px; margin-bottom:12px;">
+            <div style="flex:1;">
+              <label style="display:block; font-size:12px; font-weight:600; text-transform:uppercase; letter-spacing:0.04em; color:oklch(0.5 0.015 250); margin-bottom:8px;">Start date</label>
+              <input type="date" value="{{ startDate }}" onChange="{{ setStart }}" style="width:100%; box-sizing:border-box; padding:12px 14px; border:1px solid oklch(0.85 0.008 250); border-radius:8px; font-size:15px; color:oklch(0.24 0.02 250);" />
+            </div>
+            <div style="flex:1;">
+              <label style="display:block; font-size:12px; font-weight:600; text-transform:uppercase; letter-spacing:0.04em; color:oklch(0.5 0.015 250); margin-bottom:8px;">End date</label>
+              <input type="date" value="{{ endDate }}" onChange="{{ setEnd }}" style="width:100%; box-sizing:border-box; padding:12px 14px; border:1px solid oklch(0.85 0.008 250); border-radius:8px; font-size:15px; color:oklch(0.24 0.02 250);" />
+            </div>
+          </div>
+          <div style="font-size:13px; color:oklch(0.55 0.015 250); margin-bottom:28px;">Detected from your last closed meter cycle — adjust if this billing period differs.</div>
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <a onClick="{{ goHome }}" style="font-size:14px; color:oklch(0.5 0.015 250); cursor:pointer; text-decoration:none;">← Back</a>
+            <button onClick="{{ confirmDates }}" style="background:oklch(0.55 0.15 250); color:white; border:none; padding:13px 26px; border-radius:9px; font-size:15px; font-weight:600; cursor:pointer;">Continue →</button>
+          </div>
+        </div>
+      </sc-if>
+
+      <sc-if value="{{ isSources }}" hint-placeholder-val="{{ false }}">
+        <div style="background:oklch(1 0 0); border:1px solid oklch(0.9 0.006 250); border-radius:14px; padding:36px;">
+          <div style="font-size:22px; font-weight:600; margin-bottom:8px;">Confirm data sources</div>
+          <div style="font-size:14px; color:oklch(0.5 0.015 250); margin-bottom:24px;">All meters are included by default. Uncheck any that are down for maintenance or otherwise unavailable this cycle.</div>
+
+          <div style="display:flex; gap:16px; margin-bottom:28px; flex-wrap:wrap;">
+            <sc-for list="{{ meterGroups }}" as="group" hint-placeholder-count="3">
+              <div style="flex:1; min-width:220px; border:1.5px dashed oklch(0.85 0.008 250); border-radius:12px; padding:16px; background:oklch(0.98 0.004 250);">
+                <div style="font-size:12px; font-weight:700; text-transform:uppercase; letter-spacing:0.04em; color:oklch(0.5 0.015 250); margin-bottom:12px;">{{ group.hall }}</div>
+                <div style="display:flex; flex-direction:column; gap:8px;">
+                  <sc-for list="{{ group.meters }}" as="m" hint-placeholder-count="3">
+                    <label style="display:flex; align-items:center; gap:10px; background:oklch(1 0 0); border:1px solid oklch(0.9 0.006 250); border-radius:9px; padding:10px 12px; cursor:pointer;">
+                      <input type="checkbox" checked="{{ m.checked }}" onChange="{{ m.onToggle }}" style="width:16px; height:16px; accent-color:oklch(0.55 0.15 250); flex-shrink:0;" />
+                      <div style="width:8px; height:8px; border-radius:50%; background:{{ m.typeColor }}; flex-shrink:0;"></div>
+                      <div style="font-size:13px; font-weight:500;">{{ m.label }}</div>
+                    </label>
+                  </sc-for>
+                </div>
+              </div>
+            </sc-for>
+          </div>
+
+          <div style="font-size:13px; color:oklch(0.5 0.015 250); margin-bottom:24px;">{{ includedCount }} of {{ totalMeterCount }} meters included</div>
+
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <a onClick="{{ goToDates }}" style="font-size:14px; color:oklch(0.5 0.015 250); cursor:pointer; text-decoration:none;">← Back</a>
+            <button onClick="{{ startPulling }}" style="background:oklch(0.55 0.15 250); color:white; border:none; padding:13px 26px; border-radius:9px; font-size:15px; font-weight:600; cursor:pointer;">Pull &amp; combine data →</button>
+          </div>
+        </div>
+      </sc-if>
+
+      <sc-if value="{{ isPulling }}" hint-placeholder-val="{{ false }}">
+        <div style="background:oklch(1 0 0); border:1px solid oklch(0.9 0.006 250); border-radius:14px; padding:40px;">
+          <div style="font-size:22px; font-weight:600; margin-bottom:6px;">Pulling &amp; combining data</div>
+          <div style="font-size:14px; color:oklch(0.5 0.015 250); margin-bottom:8px;">Sit tight — reconciling meters, equipment logs, timestamps and units.</div>
+          <sc-if value="{{ excludedNote }}" hint-placeholder-val="{{ false }}">
+            <div style="font-size:13px; color:oklch(0.55 0.13 70); margin-bottom:20px;">{{ excludedNote }}</div>
+          </sc-if>
+          <div style="height:6px; background:oklch(0.93 0.006 250); border-radius:4px; overflow:hidden; margin-bottom:32px;">
+            <div style="height:100%; width:{{ progressPct }}%; background:oklch(0.55 0.15 250); border-radius:4px; transition:width 0.5s ease;"></div>
+          </div>
+          <div style="display:flex; flex-direction:column; gap:18px;">
+            <sc-for list="{{ pullSteps }}" as="step" hint-placeholder-count="6">
+              <div style="display:flex; align-items:center; gap:14px;">
+                <div style="width:22px; height:22px; border-radius:50%; flex-shrink:0; display:flex; align-items:center; justify-content:center; background:{{ step.iconBg }}; border:1.5px solid {{ step.iconBorder }};">
+                  <sc-if value="{{ step.skipped }}" hint-placeholder-val="{{ false }}">
+                    <div style="color:oklch(0.6 0.015 250); font-size:12px; font-weight:700;">–</div>
+                  </sc-if>
+                  <sc-if value="{{ step.done }}" hint-placeholder-val="{{ false }}">
+                    <div style="color:white; font-size:12px; font-weight:700;">✓</div>
+                  </sc-if>
+                  <sc-if value="{{ step.active }}" hint-placeholder-val="{{ false }}">
+                    <div style="width:8px; height:8px; border-radius:50%; background:oklch(0.55 0.15 250); animation:pulseDot 1s ease-in-out infinite;"></div>
+                  </sc-if>
+                </div>
+                <div style="font-size:15px; color:{{ step.textColor }}; font-weight:{{ step.weight }};">{{ step.label }}</div>
+              </div>
+            </sc-for>
+          </div>
+        </div>
+      </sc-if>
+
+      <sc-if value="{{ isReview }}" hint-placeholder-val="{{ false }}">
+        <div>
+          <div style="margin-bottom:24px;">
+            <div style="font-size:22px; font-weight:600; margin-bottom:6px;">3 things worth a second look</div>
+            <div style="font-size:14px; color:oklch(0.5 0.015 250);">Everything else combined cleanly. Add a quick note for each — these get attached to the final report.</div>
+          </div>
+          <div style="display:flex; flex-direction:column; gap:16px; margin-bottom:28px;">
+            <sc-for list="{{ anomalies }}" as="item" hint-placeholder-count="3">
+              <div style="background:oklch(1 0 0); border:1px solid oklch(0.9 0.006 250); border-radius:14px; padding:24px;">
+                <div style="display:flex; align-items:center; gap:10px; margin-bottom:10px;">
+                  <div style="font-size:11px; font-weight:700; letter-spacing:0.04em; text-transform:uppercase; color:oklch(0.55 0.13 70); background:oklch(0.96 0.04 70); padding:4px 10px; border-radius:20px;">{{ item.tag }}</div>
+                  <div style="font-size:16px; font-weight:600;">{{ item.title }}</div>
+                </div>
+                <div style="font-size:14px; color:oklch(0.4 0.015 250); line-height:1.5; margin-bottom:16px;">{{ item.detail }}</div>
+                <label style="display:block; font-size:12px; font-weight:600; text-transform:uppercase; letter-spacing:0.04em; color:oklch(0.5 0.015 250); margin-bottom:8px;">Your note</label>
+                <textarea value="{{ item.note }}" onChange="{{ item.onNote }}" placeholder="e.g. Sensor reset after maintenance" rows="2" style="width:100%; box-sizing:border-box; padding:12px 14px; border:1px solid oklch(0.85 0.008 250); border-radius:8px; font-size:14px; font-family:inherit; resize:vertical; color:oklch(0.24 0.02 250);"></textarea>
+              </div>
+            </sc-for>
+          </div>
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <a onClick="{{ backToDates }}" style="font-size:14px; color:oklch(0.5 0.015 250); cursor:pointer; text-decoration:none;">← Back</a>
+            <div style="display:flex; align-items:center; gap:16px;">
+              <div style="font-size:13px; color:oklch(0.5 0.015 250);">{{ notesFilledLabel }}</div>
+              <button onClick="{{ confirmReview }}" disabled="{{ confirmDisabled }}" style="background:{{ confirmBg }}; color:white; border:none; padding:13px 26px; border-radius:9px; font-size:15px; font-weight:600; cursor:{{ confirmCursor }};">Confirm &amp; generate report →</button>
+            </div>
+          </div>
+        </div>
+      </sc-if>
+
+      <sc-if value="{{ isReport }}" hint-placeholder-val="{{ false }}">
+        <div style="background:oklch(1 0 0); border:1px solid oklch(0.9 0.006 250); border-radius:14px; padding:48px; box-shadow:0 1px 3px oklch(0.2 0.02 250 / 0.05);">
+          <div style="display:flex; justify-content:space-between; align-items:flex-start; padding-bottom:24px; border-bottom:1px solid oklch(0.9 0.006 250); margin-bottom:28px;">
+            <div>
+              <div style="font-size:12px; font-weight:600; letter-spacing:0.05em; text-transform:uppercase; color:oklch(0.55 0.15 250); margin-bottom:6px;">Northgate Data Center</div>
+              <div style="font-size:12px; color:oklch(0.6 0.015 250); margin-bottom:14px;">4750 Meridian Parkway, Building 3, Ashburn, VA 20147</div>
+              <div style="font-size:24px; font-weight:600;">Utility &amp; Efficiency Report</div>
+              <div style="font-size:13px; color:oklch(0.5 0.015 250); margin-top:8px;">Billing cycle: June 1 – June 30, 2026 · Generated Jul 3, 2026</div>
+            </div>
+            <button onClick="{{ printReport }}" style="background:oklch(0.97 0.006 250); border:1px solid oklch(0.87 0.008 250); color:oklch(0.3 0.02 250); padding:10px 18px; border-radius:8px; font-size:13px; font-weight:600; cursor:pointer;">Export PDF</button>
+          </div>
+
+          <div style="font-size:14px; line-height:1.6; color:oklch(0.32 0.015 250); margin-bottom:32px;">June closed with electricity, water and gas fully reconciled against equipment logs. Three items needed a manual look — a missing water reading, an electricity spike tied to a CRAC-2 restart, and a gas meter clock offset — all noted below. Overall efficiency continued its steady improvement this quarter.</div>
+
+          <div style="display:grid; grid-template-columns:repeat(3,1fr); gap:16px; margin-bottom:36px;">
+            <sc-for list="{{ scoreCards }}" as="score" hint-placeholder-count="3">
+              <div style="background:oklch(0.98 0.004 250); border:1px solid oklch(0.9 0.006 250); border-radius:12px; padding:20px;">
+                <div style="font-size:12px; font-weight:600; letter-spacing:0.04em; text-transform:uppercase; color:oklch(0.5 0.015 250); margin-bottom:10px;">{{ score.label }}</div>
+                <div style="font-size:30px; font-weight:700; font-variant-numeric:tabular-nums;">{{ score.value }}</div>
+                <div style="font-size:13px; color:oklch(0.55 0.13 150); margin-top:6px;">{{ score.delta }}</div>
+                <div style="display:inline-flex; align-items:center; gap:5px; font-size:11px; font-weight:600; color:{{ score.badgeColor }}; background:{{ score.badgeBg }}; padding:4px 9px; border-radius:20px; margin-top:12px;">
+                  <span>{{ score.badgeMark }}</span><span>{{ score.complianceLabel }}</span>
+                </div>
+              </div>
+            </sc-for>
+          </div>
+
+          <div style="margin-bottom:36px;">
+            <div style="font-size:13px; font-weight:600; text-transform:uppercase; letter-spacing:0.04em; color:oklch(0.5 0.015 250); margin-bottom:14px;">Daily electricity draw (kWh)</div>
+            <div style="display:flex; align-items:flex-end; gap:3px; height:120px; padding:4px 0;">
+              <sc-for list="{{ chartBars }}" as="bar" hint-placeholder-count="30">
+                <div style="flex:1; height:100%; display:flex; align-items:flex-end;" title="{{ bar.title }}">
+                  <div style="width:100%; height:{{ bar.pct }}%; background:{{ bar.color }}; border-radius:2px 2px 0 0; border:{{ bar.border }};"></div>
+                </div>
+              </sc-for>
+            </div>
+            <div style="display:flex; justify-content:space-between; font-size:11px; color:oklch(0.55 0.015 250); margin-top:8px;">
+              <div>Jun 1</div>
+              <div>Jun 14 — reading missing (interpolated)</div>
+              <div>Jun 22 — spike</div>
+              <div>Jun 30</div>
+            </div>
+          </div>
+
+          <div style="margin-bottom:36px;">
+            <div style="font-size:13px; font-weight:600; text-transform:uppercase; letter-spacing:0.04em; color:oklch(0.5 0.015 250); margin-bottom:14px;">PUE trend, last 6 cycles</div>
+            <svg viewBox="0 0 {{ chartW }} {{ chartH }}" style="width:100%; height:90px; overflow:visible;">
+              <polyline points="{{ puePolyline }}" fill="none" stroke="oklch(0.55 0.15 250)" stroke-width="2"></polyline>
+              <sc-for list="{{ pueDots }}" as="dot" hint-placeholder-count="6">
+                <circle cx="{{ dot.x }}" cy="{{ dot.y }}" r="3.5" fill="oklch(0.55 0.15 250)">
+                  <title>{{ dot.label }}</title>
+                </circle>
+              </sc-for>
+            </svg>
+          </div>
+
+          <div style="margin-bottom:36px;">
+            <div style="font-size:13px; font-weight:600; text-transform:uppercase; letter-spacing:0.04em; color:oklch(0.5 0.015 250); margin-bottom:14px;">Past 6 months</div>
+            <div style="border:1px solid oklch(0.9 0.006 250); border-radius:10px; overflow:hidden;">
+              <div style="display:grid; grid-template-columns:1fr 1fr 1fr 1fr 0.9fr 0.7fr 0.7fr 0.7fr; background:oklch(0.97 0.006 250); padding:10px 16px; font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:0.03em; color:oklch(0.5 0.015 250);">
+                <div>Month</div>
+                <div style="text-align:center;">Electricity<div style="font-weight:500; text-transform:none; letter-spacing:0; font-size:10px; color:oklch(0.6 0.015 250);">kWh</div></div>
+                <div style="text-align:center;">Water<div style="font-weight:500; text-transform:none; letter-spacing:0; font-size:10px; color:oklch(0.6 0.015 250);">gal</div></div>
+                <div style="text-align:center;">Gas<div style="font-weight:500; text-transform:none; letter-spacing:0; font-size:10px; color:oklch(0.6 0.015 250);">therms</div></div>
+                <div>Cost</div><div>PUE</div><div>WUE</div><div>CUE</div>
+              </div>
+              <sc-for list="{{ historyRows }}" as="row" hint-placeholder-count="6">
+                <div style="display:grid; grid-template-columns:1fr 1fr 1fr 1fr 0.9fr 0.7fr 0.7fr 0.7fr; padding:10px 16px; font-size:13px; font-variant-numeric:tabular-nums; border-top:1px solid oklch(0.93 0.006 250);">
+                  <div style="font-variant-numeric:normal; font-weight:600;">{{ row.month }}</div><div style="text-align:center;">{{ row.kwh }}</div><div style="text-align:center;">{{ row.gal }}</div><div style="text-align:center;">{{ row.therms }}</div><div style="font-weight:600;">{{ row.cost }}</div><div>{{ row.pue }}</div><div>{{ row.wue }}</div><div>{{ row.cue }}</div>
+                </div>
+              </sc-for>
+            </div>
+          </div>
+
+          <div>
+            <div style="font-size:13px; font-weight:600; text-transform:uppercase; letter-spacing:0.04em; color:oklch(0.5 0.015 250); margin-bottom:14px;">Reviewed by J. Okafor</div>
+            <div style="display:flex; flex-direction:column; gap:12px;">
+              <sc-for list="{{ anomalies }}" as="item" hint-placeholder-count="3">
+                <div style="border-left:3px solid oklch(0.7 0.13 70); padding:4px 16px;">
+                  <div style="font-size:14px; font-weight:600;">{{ item.title }}</div>
+                  <div style="font-size:13px; color:oklch(0.4 0.015 250); font-style:italic; margin-top:2px;">"{{ item.noteDisplay }}"</div>
+                </div>
+              </sc-for>
+            </div>
+          </div>
+
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-top:40px; padding-top:20px; border-top:1px solid oklch(0.9 0.006 250);">
+            <div style="font-size:12px; color:oklch(0.55 0.015 250);">Prepared for director audit · Northgate Data Center</div>
+            <a onClick="{{ goHome }}" style="font-size:13px; color:oklch(0.55 0.15 250); cursor:pointer; text-decoration:none; font-weight:600;">Back to home →</a>
+          </div>
+        </div>
+      </sc-if>
+
+    </div>
+  </sc-if>
+</div>
+
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{&quot;$preview&quot;:{&quot;width&quot;:1280,&quot;height&quot;:900},&quot;fastPull&quot;:{&quot;editor&quot;:&quot;boolean&quot;,&quot;default&quot;:false,&quot;tsType&quot;:&quot;boolean&quot;,&quot;section&quot;:&quot;Behavior&quot;},&quot;requireNotes&quot;:{&quot;editor&quot;:&quot;boolean&quot;,&quot;default&quot;:true,&quot;tsType&quot;:&quot;boolean&quot;,&quot;section&quot;:&quot;Behavior&quot;}}">
+const STEP_COUNT = 6;
+
+class Component extends DCLogic {
+  state = {
+    screen: 'home',
+    startDate: '2026-06-01',
+    endDate: '2026-06-30',
+    pullStep: 0,
+    notes: { a1: '', a2: '', a3: '' },
+    meters: {
+      em04: true, pduA1: true, pduA2: true, upsA1: true,
+      em05: true, pduB1: true, pduB2: true, upsB1: true,
+      wm02: true, gm01: true,
+    },
+  };
+
+  componentWillUnmount() {
+    if (this.pullTimer) clearTimeout(this.pullTimer);
+  }
+
+  goHome = () => this.setState({ screen: 'home', pullStep: 0 });
+  goToDates = () => this.setState({ screen: 'dates' });
+  backToDates = () => this.setState({ screen: 'dates' });
+  setStart = (e) => this.setState({ startDate: e.target.value });
+  setEnd = (e) => this.setState({ endDate: e.target.value });
+
+  confirmDates = () => {
+    this.setState({ screen: 'sources' });
+  };
+
+  backToSources = () => this.setState({ screen: 'sources' });
+
+  toggleMeter = (id) => {
+    this.setState((s) => ({ meters: { ...s.meters, [id]: !s.meters[id] } }));
+  };
+
+  startPulling = () => {
+    this.setState({ screen: 'pulling', pullStep: 0 });
+    this.tick();
+  };
+
+  tick = () => {
+    const delay = this.props.fastPull ? 350 : 900;
+    this.pullTimer = setTimeout(() => {
+      this.setState((s) => ({ pullStep: s.pullStep + 1 }));
+      if (this.state.pullStep + 1 < STEP_COUNT) {
+        this.tick();
+      } else {
+        this.pullTimer = setTimeout(() => this.setState({ screen: 'review' }), delay);
+      }
+    }, delay);
+  };
+
+  setNote = (id, e) => {
+    this.setState((s) => ({ notes: { ...s.notes, [id]: e.target.value } }));
+  };
+
+  confirmReview = () => {
+    if (this.confirmDisabled()) return;
+    this.setState({ screen: 'report' });
+  };
+
+  confirmDisabled = () => {
+    if (this.props.requireNotes === false) return false;
+    const n = this.state.notes;
+    return !n.a1.trim() || !n.a2.trim() || !n.a3.trim();
+  };
+
+  printReport = () => window.print();
+
+  renderVals() {
+    const s = this.state;
+    const screen = s.screen;
+    const isHome = screen === 'home';
+    const isDates = screen === 'dates';
+    const isPulling = screen === 'pulling';
+    const isReview = screen === 'review';
+    const isReport = screen === 'report';
+
+    const order = ['dates', 'sources', 'pulling', 'review', 'report'];
+    const labels = { dates: 'Confirm dates', sources: 'Select sources', pulling: 'Pull data', review: 'Review', report: 'Report' };
+    const isSources = screen === 'sources';
+    const currentIdx = order.indexOf(screen);
+    const stepperSteps = order.map((key, i) => {
+      const done = i < currentIdx;
+      const active = i === currentIdx;
+      return {
+        key,
+        label: labels[key],
+        showLine: i < order.length - 1,
+        mark: done ? '✓' : String(i + 1),
+        dotBg: done ? 'oklch(0.55 0.15 250)' : active ? 'oklch(0.93 0.03 250)' : 'oklch(0.96 0.006 250)',
+        dotColor: done ? 'white' : active ? 'oklch(0.45 0.15 250)' : 'oklch(0.6 0.015 250)',
+        dotBorder: done ? 'oklch(0.55 0.15 250)' : active ? 'oklch(0.55 0.15 250)' : 'oklch(0.85 0.008 250)',
+        textColor: active ? 'oklch(0.24 0.02 250)' : done ? 'oklch(0.4 0.02 250)' : 'oklch(0.6 0.015 250)',
+        weight: active ? 600 : 500,
+      };
+    });
+
+    const meterDefs = [
+      { hall: 'Data Hall A', meters: [
+        { id: 'em04', label: 'Electric meter EM-04', type: 'Electric' },
+        { id: 'pduA1', label: 'PDU A1', type: 'Equipment' },
+        { id: 'pduA2', label: 'PDU A2', type: 'Equipment' },
+        { id: 'upsA1', label: 'UPS A1', type: 'Equipment' },
+      ]},
+      { hall: 'Data Hall B', meters: [
+        { id: 'em05', label: 'Electric meter EM-05', type: 'Electric' },
+        { id: 'pduB1', label: 'PDU B1', type: 'Equipment' },
+        { id: 'pduB2', label: 'PDU B2', type: 'Equipment' },
+        { id: 'upsB1', label: 'UPS B1', type: 'Equipment' },
+      ]},
+      { hall: 'Utility & Plant', meters: [
+        { id: 'wm02', label: 'Water meter WM-02', type: 'Water' },
+        { id: 'gm01', label: 'Gas meter GM-01', type: 'Gas' },
+      ]},
+    ];
+    const typeColor = { Electric: 'oklch(0.55 0.15 250)', Water: 'oklch(0.55 0.13 220)', Gas: 'oklch(0.6 0.13 50)', Equipment: 'oklch(0.5 0.02 250)' };
+    const meterGroups = meterDefs.map((g) => ({
+      hall: g.hall,
+      meters: g.meters.map((m) => ({
+        ...m,
+        checked: s.meters[m.id],
+        typeColor: typeColor[m.type],
+        onToggle: () => this.toggleMeter(m.id),
+      })),
+    }));
+    const allMeterIds = meterDefs.flatMap((g) => g.meters.map((m) => m.id));
+    const includedCount = allMeterIds.filter((id) => s.meters[id]).length;
+    const excludedMeters = meterDefs.flatMap((g) => g.meters).filter((m) => !s.meters[m.id]);
+    const excludedNote = excludedMeters.length
+      ? 'Excluded from this pull: ' + excludedMeters.map((m) => m.label).join(', ')
+      : '';
+
+    const electricExcluded = !s.meters.em04 && !s.meters.em05;
+    const waterExcluded = !s.meters.wm02;
+    const gasExcluded = !s.meters.gm01;
+    const equipIds = ['pduA1', 'pduA2', 'upsA1', 'pduB1', 'pduB2', 'upsB1'];
+    const equipIncluded = equipIds.filter((id) => s.meters[id]).length;
+    const equipExcluded = equipIncluded === 0;
+
+    const stepDefs = [
+      { label: 'Connecting to electric meter' + (electricExcluded ? ' — skipped, excluded' : ''), skipped: electricExcluded },
+      { label: 'Connecting to water meter' + (waterExcluded ? ' — skipped, excluded' : ''), skipped: waterExcluded },
+      { label: 'Connecting to gas meter' + (gasExcluded ? ' — skipped, excluded' : ''), skipped: gasExcluded },
+      { label: equipExcluded ? 'Pulling equipment power logs — skipped, excluded' : 'Pulling equipment power logs (' + equipIncluded + ' of ' + equipIds.length + ' devices)', skipped: equipExcluded },
+      { label: 'Aligning timestamps & normalizing units', skipped: false },
+      { label: 'Scanning for anomalies', skipped: false },
+    ];
+
+    const pullStep = s.pullStep;
+    const pullSteps = stepDefs.map((def, i) => {
+      const done = i < pullStep && !def.skipped;
+      const active = i === pullStep;
+      return {
+        label: def.label,
+        done,
+        active,
+        skipped: def.skipped,
+        iconBg: def.skipped ? 'oklch(0.96 0.006 250)' : done ? 'oklch(0.55 0.15 250)' : 'oklch(0.98 0.004 250)',
+        iconBorder: def.skipped ? 'oklch(0.85 0.008 250)' : done ? 'oklch(0.55 0.15 250)' : active ? 'oklch(0.55 0.15 250)' : 'oklch(0.88 0.006 250)',
+        textColor: def.skipped ? 'oklch(0.6 0.015 250)' : done || active ? 'oklch(0.24 0.02 250)' : 'oklch(0.65 0.015 250)',
+        weight: active ? 600 : 500,
+      };
+    });
+    const progressPct = Math.round((pullStep / STEP_COUNT) * 100);
+
+    const anomalyDefs = [
+      { id: 'a1', tag: 'Missing data', title: 'Missing water reading', detail: 'No reading logged for Jun 14 — value interpolated from adjacent days (Jun 13: 18,240 gal, Jun 15: 18,310 gal).' },
+      { id: 'a2', tag: 'Spike', title: 'Electricity spike', detail: 'Jun 22 draw hit 612 kWh, 38% above the daily average of 443 kWh. Coincides with a CRAC-2 restart in the equipment logs.' },
+      { id: 'a3', tag: 'Unit/time mismatch', title: 'Gas meter timestamp offset', detail: 'Gas readings were logged on a UTC clock, one hour behind the electric and water meters. Timestamps were shifted to match before totals were calculated.' },
+    ];
+    const anomalies = anomalyDefs.map((a) => ({
+      ...a,
+      note: s.notes[a.id],
+      noteDisplay: s.notes[a.id].trim() || 'No note added',
+      onNote: (e) => this.setNote(a.id, e),
+    }));
+    const filledCount = anomalyDefs.filter((a) => s.notes[a.id].trim()).length;
+
+    const chartRaw = [418,432,405,441,455,398,462,470,451,439,447,412,null,458,463,449,471,440,455,461,478,612,452,447,439,458,462,449,455,461];
+    const max = 612;
+    const chartBars = chartRaw.map((v, i) => {
+      const day = i + 1;
+      const isGap = v === null;
+      const isSpike = v === 612;
+      const val = isGap ? 430 : v;
+      return {
+        pct: Math.round((val / max) * 100),
+        color: isSpike ? 'oklch(0.68 0.15 70)' : isGap ? 'oklch(0.9 0.006 250)' : 'oklch(0.6 0.09 250)',
+        border: isGap ? '1px dashed oklch(0.65 0.015 250)' : 'none',
+        title: 'Jun ' + day + ': ' + (isGap ? '~' + val + ' kWh (interpolated)' : val + ' kWh'),
+      };
+    });
+
+    const historyRows = [
+      { month: 'Jan 2026', kwh: '129,400', gal: '545,000', therms: '3,120', cost: '$21,720', pue: '1.49', wue: '1.24', cue: '0.392', pueVal: 1.49 },
+      { month: 'Feb 2026', kwh: '118,200', gal: '501,000', therms: '2,890', cost: '$19,910', pue: '1.48', wue: '1.23', cue: '0.388', pueVal: 1.48 },
+      { month: 'Mar 2026', kwh: '131,800', gal: '560,200', therms: '3,050', cost: '$21,980', pue: '1.47', wue: '1.22', cue: '0.384', pueVal: 1.47 },
+      { month: 'Apr 2026', kwh: '126,500', gal: '538,900', therms: '2,975', cost: '$21,160', pue: '1.46', wue: '1.20', cue: '0.378', pueVal: 1.46 },
+      { month: 'May 2026', kwh: '133,900', gal: '571,400', therms: '3,140', cost: '$22,400', pue: '1.44', wue: '1.19', cue: '0.372', pueVal: 1.44 },
+      { month: 'Jun 2026', kwh: '138,700', gal: '586,900', therms: '3,210', cost: '$23,110', pue: '1.42', wue: '1.18', cue: '0.361', pueVal: 1.42 },
+    ];
+
+    const pueVals = historyRows.map((r) => r.pueVal);
+    const pMin = Math.min(...pueVals);
+    const pMax = Math.max(...pueVals);
+    const chartW = 560, chartH = 90, padX = 8, padY = 12;
+    const pueDots = historyRows.map((r, i) => {
+      const x = padX + (i / (historyRows.length - 1)) * (chartW - padX * 2);
+      const y = pMax === pMin ? chartH / 2 : padY + ((pMax - r.pueVal) / (pMax - pMin)) * (chartH - padY * 2);
+      return { x, y, label: r.month + ': PUE ' + r.pue };
+    });
+    const puePolyline = pueDots.map((d) => d.x + ',' + d.y).join(' ');
+
+    const pastReports = [
+      { month: 'May 2026', pue: '1.44', wue: '1.19', cue: '0.372' },
+      { month: 'April 2026', pue: '1.46', wue: '1.20', cue: '0.378' },
+      { month: 'March 2026', pue: '1.47', wue: '1.22', cue: '0.384' },
+    ];
+
+    const scoreCards = [
+      { label: 'PUE — Power Usage Effectiveness', value: '1.42', delta: '▼ 0.02 vs May', compliant: true, complianceLabel: 'Meets EPA ENERGY STAR benchmark (≤ 1.50)' },
+      { label: 'WUE — Water Usage Effectiveness', value: '1.18 L/kWh', delta: '▼ 0.01 vs May', compliant: true, complianceLabel: 'Meets EPA WaterSense benchmark (≤ 1.90 L/kWh)' },
+      { label: 'CUE — Carbon Usage Effectiveness', value: '0.361 kgCO₂e/kWh', delta: '▼ 0.011 vs May', compliant: true, complianceLabel: 'Within EEA carbon intensity guidance (≤ 0.50 kgCO₂e/kWh)' },
+    ].map((c) => ({
+      ...c,
+      badgeBg: c.compliant ? 'oklch(0.96 0.03 150)' : 'oklch(0.96 0.04 70)',
+      badgeColor: c.compliant ? 'oklch(0.5 0.13 150)' : 'oklch(0.55 0.13 70)',
+      badgeMark: c.compliant ? '✓' : '!',
+    }));
+
+    const disabled = this.confirmDisabled();
+
+    return {
+      isHome, isDates, isSources, isPulling, isReview, isReport,
+      startDate: s.startDate, endDate: s.endDate,
+      setStart: this.setStart, setEnd: this.setEnd,
+      goHome: this.goHome, goToDates: this.goToDates, backToDates: this.backToDates,
+      backToSources: this.backToSources,
+      confirmDates: this.confirmDates, confirmReview: this.confirmReview,
+      startPulling: this.startPulling,
+      printReport: this.printReport,
+      meterGroups, includedCount, totalMeterCount: allMeterIds.length, excludedNote,
+      stepperSteps, pullSteps, progressPct,
+      anomalies,
+      notesFilledLabel: filledCount + ' of 3 noted',
+      confirmDisabled: disabled,
+      confirmBg: disabled ? 'oklch(0.85 0.01 250)' : 'oklch(0.55 0.15 250)',
+      confirmCursor: disabled ? 'not-allowed' : 'pointer',
+      chartBars, historyRows, pastReports, scoreCards,
+      puePolyline, pueDots, chartW, chartH,
+    };
+  }
+}
+</script>
+</body>
+</html>
