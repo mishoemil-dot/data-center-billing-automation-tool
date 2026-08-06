@@ -1,0 +1,29 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(git commit *)",
+      "Bash(gh auth *)",
+      "Bash(brew --version)",
+      "Bash(sw_vers)",
+      "Bash(curl -s https://api.github.com/repos/cli/cli/releases/latest)",
+      "Bash(curl -L -o gh.pkg https://github.com/cli/cli/releases/download/v2.96.0/gh_2.96.0_macOS_universal.pkg)",
+      "Bash(sudo installer -pkg gh.pkg -target /)",
+      "Bash(gh --version)",
+      "Bash(gh repo *)",
+      "Bash(find \"/Users/mishohome/Desktop\" -maxdepth 4 -iname \"*precode*\" 2>/dev/null)",
+      "Read(//Users/mishohome/Desktop/**)",
+      "Bash(find \"/Users/mishohome\" -maxdepth 5 -iname \"*precode*\" -not -path \"*/node_modules/*\" 2>/dev/null)",
+      "Read(//Users/mishohome/**)",
+      "Bash(find \"/Users/mishohome\" -iname \"*precode*\" -not -path \"*/node_modules/*\" -not -path \"*/Library/*\" 2>/dev/null)",
+      "Read(//Volumes/**)",
+      "Bash(find / -maxdepth 3 -iname \"*precode*\")",
+      "Read(//Users/mishohome/Documents/**)",
+      "Read(//Users/mishohome/Downloads/**)",
+      "Bash(python3 /private/tmp/PrecodeOS-src/scripts/bootstrap-check.py --source /private/tmp/PrecodeOS-src --target \"/Users/mishohome/Desktop/SnapCamp/SnapCamp - Cohort 8 - July 2026/DCIM_Ops/Data center billing automation tool\" --preview-manifest)",
+      "Bash(python3 /private/tmp/PrecodeOS-src/scripts/existing-repo-intake.py --source /private/tmp/PrecodeOS-src --target \"/Users/mishohome/Desktop/SnapCamp/SnapCamp - Cohort 8 - July 2026/DCIM_Ops/Data center billing automation tool\")",
+      "Bash(python3 /private/tmp/PrecodeOS-src/scripts/bootstrap-check.py --source /private/tmp/PrecodeOS-src --target \"/Users/mishohome/Desktop/SnapCamp/SnapCamp - Cohort 8 - July 2026/DCIM_Ops/Data center billing automation tool\" --existing-project-adaptation-plan)",
+      "Bash(git mv *)",
+      "Bash(git -C \"/Users/mishohome/Desktop/SnapCamp/SnapCamp - Cohort 8 - July 2026/DCIM_Ops/Data center billing automation tool\" status --short)"
+    ]
+  }
+}
