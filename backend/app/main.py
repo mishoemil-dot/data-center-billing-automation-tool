@@ -13,7 +13,10 @@ load_dotenv()
 
 app = FastAPI(title="Billing Efficiency Backend", version="0.1.0")
 
-cors_origins = [origin.strip() for origin in os.getenv("CORS_ORIGINS", "").split(",") if origin.strip()]
+_PRODUCTION_ORIGIN = "https://data-center-billing-automation-tool.onrender.com"
+
+_env_origins = [origin.strip() for origin in os.getenv("CORS_ORIGINS", "").split(",") if origin.strip()]
+cors_origins = list(dict.fromkeys([*_env_origins, _PRODUCTION_ORIGIN]))
 app.add_middleware(
     CORSMiddleware,
     allow_origins=cors_origins,
