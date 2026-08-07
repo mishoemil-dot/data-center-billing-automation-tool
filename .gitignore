@@ -2,8 +2,6 @@
 node_modules/
 
 # Environment variables / secrets
-.env
-.env.*
 !.env.example
 
 # Build output
@@ -34,3 +32,4 @@ yarn-error.log*
 # Tooling (not project code)
 precode/
 .pytest_cache/
+config.bat
