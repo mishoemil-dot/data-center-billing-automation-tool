@@ -19,6 +19,7 @@ coverage/
 __pycache__/
 .cache/
 *.pyc
+*.egg-info/
 
 # OS files
 .DS_Store
